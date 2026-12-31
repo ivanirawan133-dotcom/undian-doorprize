@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Undian Doorprize</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #020617;
+            color: #f1f5f9;
+            min-height: 100vh;
+            padding: 16px;
+        }
+        .container {
+            max-width: 1024px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .card {
+            background-color: #0f172a;
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 0 24px rgba(6, 182, 212, 0.12);
+        }
+        .header-top {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        h1 {
+            font-size: 22px;
+            font-weight: 800;
+            color: #22d3ee;
+            letter-spacing: 0.5px;
+        }
+        .subtitle {
+            font-size: 12px;
+            color: #94a3b8;
+            margin-top: 4px;
+        }
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            width: 100%;
+        }
+        button {
+            cursor: pointer;
+            border: none;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.97);
+        }
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        .btn-primary {
+            background: linear-gradient(90deg, #06b6d4, #3b82f6);
+            color: #020617;
+            box-shadow: 0 0 14px rgba(6, 182, 212, 0.35);
+            flex: 1;
+            min-width: 140px;
+        }
+        .btn-secondary {
+            background-color: #1e293b;
+            color: #e2e8f0;
+            border: 1px solid #334155;
+        }
+        .btn-voice {
+            background-color: rgba(34, 197, 94, 0.18);
+            color: #86efac;
+            border: 1px solid rgba(34, 197, 94, 0.45);
+        }
+        .btn-voice.off {
+            background-color: #1e293b;
+            color: #94a3b8;
+            border: 1px solid #334155;
+        }
+        .btn-print {
+            background-color: rgba(217, 70, 239, 0.18);
+            color: #f0abfc;
+            border: 1px solid rgba(217, 70, 239, 0.45);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            margin-top: 18px;
+            padding-top: 16px;
+            border-top: 1px solid #1e293b;
+        }
+        label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: #94a3b8;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        input {
+            width: 100%;
+            background-color: #020617;
+            color: #f1f5f9;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus {
+            border-color: #06b6d4;
+        }
+        input::placeholder {
+            color: #475569;
+        }
+        .btn-apply {
+            width: 100%;
+            background-color: rgba(6, 182, 212, 0.18);
+            color: #67e8f9;
+            border: 1px solid rgba(6, 182, 212, 0.45);
+            padding: 11px 16px;
+        }
+        .winner-box {
+            background-color: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 16px;
+            padding: 24px 16px;
+            text-align: center;
+        }
+        .winner-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: #94a3b8;
+        }
+        .winner-num {
+            font-family: "Courier New", Courier, monospace;
+            font-size: 64px;
+            font-weight: 900;
+            color: #22d3ee;
+            text-shadow: 0 0 22px rgba(6, 182, 212, 0.6);
+            margin: 8px 0;
+            line-height: 1;
+        }
+        .winner-status {
+            font-size: 12px;
+            color: #64748b;
+        }
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .ticket-card {
+            background-color: #0f172a;
+            border: 1px solid rgba(6, 182, 212, 0.35);
+            border-radius: 12px;
+            padding: 14px 8px;
+            text-align: center;
+            box-shadow: 0 0 12px rgba(6, 182, 212, 0.08);
+        }
+        .ticket-card.drawn {
+            background-color: rgba(15, 23, 42, 0.4);
+            border-color: #1e293b;
+            opacity: 0.35;
+            text-decoration: line-through;
+        }
+        .ticket-label {
+            display: block;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: #94a3b8;
+            word-break: break-word;
+        }
+        .ticket-num {
+            display: block;
+            font-family: "Courier New", Courier, monospace;
+            font-size: 30px;
+            font-weight: 800;
+            color: #67e8f9;
+            margin: 6px 0;
+        }
+        .ticket-card.drawn .ticket-num {
+            color: #475569;
+        }
+        .ticket-sub {
+            display: block;
+            font-size: 10px;
+            color: #64748b;
+        }
+
+        /* Tampilan Tablet & Laptop */
+        @media (min-width: 640px) {
+            body { padding: 28px; }
+            .header-top { flex-direction: row; align-items: center; }
+            .btn-group { width: auto; }
+            .btn-primary { flex: none; }
+            .form-grid {
+                grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
+                align-items: end;
+            }
+            .ticket-grid {
+                grid-template-columns: repeat(5, minmax(0, 1fr));
+                gap: 12px;
+            }
+        }
+
+        /* Tampilan Print / Export PDF */
+        @media print {
+            @page { size: A4; margin: 10mm; }
+            body { background: #ffffff !important; color: #000000 !important; padding: 0 !important; }
+            .no-print { display: none !important; }
+            .ticket-grid { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 6px !important; }
+            .ticket-card {
+                background: #ffffff !important;
+                border: 1.5px dashed #334155 !important;
+                box-shadow: none !important;
+                color: #000000 !important;
+                page-break-inside: avoid;
+                padding: 10px 6px !important;
+                opacity: 1 !important;
+                text-decoration: none !important;
+            }
+            .ticket-num { color: #0f172a !important; }
+            .ticket-label, .ticket-sub { color: #475569 !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- Header & Kontrol -->
+        <div class="card no-print">
+            <div class="header-top">
+                <div>
+                    <h1 id="pageTitle">UNDIAN DOORPRIZE</h1>
+                    <p class="subtitle">Atur rentang nomor urut manual, bisa diundi pakai suara di HP atau dicetak</p>
+                </div>
+                <div class="btn-group">
+                    <button type="button" onclick="drawWinner()" id="btnDraw" class="btn-primary">🎲 Acak Pemenang</button>
+                    <button type="button" onclick="toggleVoice()" id="btnVoice" class="btn-voice">🔊 Suara: ON</button>
+                    <button type="button" onclick="testVoice()" class="btn-secondary">🔔 Test</button>
+                    <button type="button" onclick="resetDraw()" class="btn-secondary">↺ Reset</button>
+                    <button type="button" onclick="window.print()" class="btn-print">🖨 Print</button>
+                </div>
+            </div>
+
+            <!-- Form Input Manual -->
+            <div class="form-grid">
+                <div>
+                    <label for="inputLabel">Label / Judul Kupon</label>
+                    <input type="text" id="inputLabel" placeholder="cth: DOORPRIZE">
+                </div>
+                <div>
+                    <label for="inputStart">Dari No.</label>
+                    <input type="number" id="inputStart" min="0" inputmode="numeric" placeholder="cth: 1">
+                </div>
+                <div>
+                    <label for="inputEnd">Sampai No.</label>
+                    <input type="number" id="inputEnd" min="1" inputmode="numeric" placeholder="cth: 50">
+                </div>
+                <div>
+                    <button type="button" onclick="applyRange()" class="btn-apply">✓ Terapkan Urutan</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Layar Hasil Undian -->
+        <div class="winner-box no-print">
+            <p class="winner-label">Nomor Terpilih</p>
+            <div id="winnerDisplay" class="winner-num">--</div>
+            <p id="winnerStatus" class="winner-status">Masukkan rentang nomor lalu klik Terapkan Urutan</p>
+        </div>
+
+        <!-- Daftar Kupon -->
+        <div id="ticketGrid" class="ticket-grid"></div>
+
+    </div>
+
+    <script>
+        let startNum = 0;
+        let endNum = 0;
+        let ticketLabel = 'DOORPRIZE';
+        let drawnNumbers = new Set();
+        let isSpinning = false;
+        let voiceEnabled = true;
+
+        function padNum(n) {
+            const digits = Math.max(2, String(endNum).length);
+            return String(n).padStart(digits, '0');
+        }
+
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const btn = document.getElementById('btnVoice');
+            if (voiceEnabled) {
+                btn.textContent = '🔊 Suara: ON';
+                btn.classList.remove('off');
+            } else {
+                btn.textContent = '🔇 Suara: OFF';
+                btn.classList.add('off');
+                if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            }
+        }
+
+        function testVoice() {
+            if (!('speechSynthesis' in window)) {
+                alert('Browser ini tidak mendukung fitur suara. Coba buka pakai Chrome atau Safari.');
+                return;
+            }
+            speakText('Tes suara berhasil, siap untuk undian doorprize');
+        }
+
+        function unlockAudio() {
+            // Pancing izin suara langsung di momen klik tombol (wajib di beberapa browser HP)
+            if (!('speechSynthesis' in window) || !voiceEnabled) return;
+            const primer = new SpeechSynthesisUtterance('');
+            primer.volume = 0;
+            window.speechSynthesis.speak(primer);
+        }
+
+        function speakText(text) {
+            if (!voiceEnabled || !('speechSynthesis' in window)) return;
+            window.speechSynthesis.cancel();
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'id-ID';
+            utterance.rate = 0.95;
+            utterance.pitch = 1;
+            utterance.volume = 1;
+
+            const voices = window.speechSynthesis.getVoices();
+            const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().startsWith('id'));
+            if (idVoice) utterance.voice = idVoice;
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function applyRange() {
+            if (isSpinning) return;
+
+            const startVal = parseInt(document.getElementById('inputStart').value, 10);
+            const endVal = parseInt(document.getElementById('inputEnd').value, 10);
+            const labelVal = document.getElementById('inputLabel').value.trim();
+
+            if (isNaN(startVal) || isNaN(endVal)) {
+                alert('Isi dulu angka "Dari No." dan "Sampai No." ya bos!');
+                return;
+            }
+            if (endVal < startVal) {
+                alert('Angka "Sampai No." harus lebih besar atau sama dengan "Dari No."');
+                return;
+            }
+            if ((endVal - startVal + 1) > 1000) {
+                alert('Maksimal 1000 kupon sekali generate biar HP tetap enteng.');
+                return;
+            }
+
+            startNum = startVal;
+            endNum = endVal;
+            ticketLabel = labelVal || 'DOORPRIZE';
+            drawnNumbers.clear();
+
+            document.getElementById('pageTitle').textContent = `UNDIAN ${ticketLabel.toUpperCase()} ${padNum(startNum)} – ${padNum(endNum)}`;
+            document.getElementById('winnerDisplay').textContent = '--';
+            renderTickets();
+        }
+
+        function renderTickets() {
+            const grid = document.getElementById('ticketGrid');
+            grid.innerHTML = '';
+
+            if (endNum === 0 && startNum === 0) {
+                document.getElementById('winnerStatus').textContent = 'Masukkan rentang nomor lalu klik Terapkan Urutan';
+                return;
+            }
+
+            const total = endNum - startNum + 1;
+
+            for (let i = startNum; i <= endNum; i++) {
+                const isDrawn = drawnNumbers.has(i);
+                const card = document.createElement('div');
+                card.className = isDrawn ? 'ticket-card drawn' : 'ticket-card';
+                card.innerHTML = `
+                    <span class="ticket-label">${ticketLabel}</span>
+                    <span class="ticket-num">${padNum(i)}</span>
+                    <span class="ticket-sub">NO. URUT</span>
+                `;
+                grid.appendChild(card);
+            }
+
+            const remaining = total - drawnNumbers.size;
+            document.getElementById('winnerStatus').textContent = `Sisa kupon tersedia: ${remaining} dari ${total}`;
+        }
+
+        function drawWinner() {
+            if (isSpinning) return;
+
+            if (endNum === 0 && startNum === 0) {
+                alert('Atur rentang nomor urut dulu lalu klik Terapkan Urutan!');
+                return;
+            }
+
+            const available = [];
+            for (let i = startNum; i <= endNum; i++) {
+                if (!drawnNumbers.has(i)) available.push(i);
+            }
+
+            if (available.length === 0) {
+                alert(`Semua nomor ${padNum(startNum)} s/d ${padNum(endNum)} sudah keluar! Klik Reset untuk mengulang.`);
+                return;
+            }
+
+            // Pancing izin suara tepat saat user klik tombol
+            unlockAudio();
+
+            isSpinning = true;
+            const btn = document.getElementById('btnDraw');
+            const display = document.getElementById('winnerDisplay');
+            btn.disabled = true;
+
+            let ticks = 0;
+            const maxTicks = 22;
+            const interval = setInterval(() => {
+                const rand = available[Math.floor(Math.random() * available.length)];
+                display.textContent = padNum(rand);
+                ticks++;
+
+                if (ticks >= maxTicks) {
+                    clearInterval(interval);
+                    const winner = available[Math.floor(Math.random() * available.length)];
+                    display.textContent = padNum(winner);
+                    drawnNumbers.add(winner);
+                    renderTickets();
+                    speakText(`Nomor yang terpilih, ${winner}`);
+                    btn.disabled = false;
+                    isSpinning = false;
+                }
+            }, 60);
+        }
+
+        function resetDraw() {
+            if (isSpinning) return;
+            drawnNumbers.clear();
+            document.getElementById('winnerDisplay').textContent = '--';
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            renderTickets();
+        }
+    </script>
+</body>
+</html>
